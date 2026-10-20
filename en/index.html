@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chao Zheng | Ph.D. Tsinghua · Head of Map AGI Algorithms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== CSS Variables ===== */
+    :root {
+      --color-primary: #1a56db;
+      --color-primary-light: #3b82f6;
+      --color-primary-dark: #1e3a8a;
+      --color-accent: #06b6d4;
+      --color-accent-light: #22d3ee;
+      --color-bg: #0f172a;
+      --color-bg-card: #1e293b;
+      --color-bg-card-hover: #334155;
+      --color-bg-surface: #0f172a;
+      --color-text: #f1f5f9;
+      --color-text-secondary: #94a3b8;
+      --color-text-muted: #64748b;
+      --color-border: #334155;
+      --color-gradient-start: #1a56db;
+      --color-gradient-end: #06b6d4;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --max-width: 1100px;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: var(--color-primary-light); color: #fff; }
+
+    a { color: var(--color-accent); text-decoration: none; transition: color var(--transition); }
+    a:hover { color: var(--color-accent-light); }
+
+    /* ===== Animated Background ===== */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(26,86,219,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(6,182,212,0.06) 0%, transparent 50%);
+    }
+
+    .bg-grid::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(51,65,85,0.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(51,65,85,0.3) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 100%);
+    }
+
+    /* ===== Navigation ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(15,23,42,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--color-border);
+      transition: transform var(--transition);
+    }
+
+    nav .nav-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+
+    nav .logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    nav .nav-links { display: flex; gap: 2rem; list-style: none; }
+
+    nav .nav-links a {
+      color: var(--color-text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color var(--transition);
+      position: relative;
+    }
+
+    nav .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: linear-gradient(90deg, var(--color-gradient-start), var(--color-gradient-end));
+      transition: width var(--transition);
+    }
+
+    nav .nav-links a:hover, nav .nav-links a.active { color: var(--color-text); }
+    nav .nav-links a:hover::after, nav .nav-links a.active::after { width: 100%; }
+
+    .lang-switch {
+      padding: 0.35rem 0.9rem;
+      border: 1px solid var(--color-border);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      transition: all var(--transition);
+    }
+    .lang-switch:hover { border-color: var(--color-primary-light); color: var(--color-text); }
+
+    .mobile-toggle {
+      display: none;
+      background: none; border: none;
+      color: var(--color-text);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* ===== Main Content ===== */
+    main { max-width: var(--max-width); margin: 0 auto; padding: 0 2rem; }
+
+    /* ===== Hero Section ===== */
+    .hero { min-height: 100vh; display: flex; align-items: center; padding-top: 60px; }
+    .hero-content { width: 100%; }
+
+    .hero-avatar {
+      display: block; margin: 0 auto 1.5rem;
+      width: 120px; height: 120px;
+      border-radius: 50%; object-fit: cover;
+      border: 3px solid transparent;
+      background: linear-gradient(var(--color-bg), var(--color-bg)) padding-box,
+                  linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end)) border-box;
+      box-shadow: 0 0 30px rgba(26,86,219,0.3);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .hero-avatar:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(26,86,219,0.5); }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      background: rgba(26,86,219,0.15);
+      border: 1px solid rgba(26,86,219,0.3);
+      border-radius: 100px;
+      font-size: 0.85rem;
+      color: var(--color-primary-light);
+      margin-bottom: 1.5rem;
+    }
+    .hero-badge .dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 700; line-height: 1.15;
+      margin-bottom: 1rem; letter-spacing: -0.02em;
+    }
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero .subtitle { font-size: 1.25rem; color: var(--color-text-secondary); margin-bottom: 2rem; max-width: 640px; }
+
+    .hero .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+    .hero .tag {
+      padding: 0.35rem 0.9rem;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 100px;
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+      transition: all var(--transition);
+    }
+    .hero .tag:hover { border-color: var(--color-primary-light); color: var(--color-accent); background: rgba(26,86,219,0.1); }
+
+    .hero-stats { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+    .hero-stat { text-align: left; }
+    .hero-stat .number {
+      font-size: 2rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-stat .label { font-size: 0.85rem; color: var(--color-text-muted); margin-top: 0.1rem; }
+
+    .hero-contact { margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .hero-contact a {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem; font-weight: 500;
+      transition: all var(--transition);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end));
+      color: #fff; box-shadow: 0 4px 16px rgba(26,86,219,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,86,219,0.4); }
+    .btn-outline { background: transparent; border: 1px solid var(--color-border); color: var(--color-text-secondary); }
+    .btn-outline:hover { border-color: var(--color-primary-light); color: var(--color-text); background: rgba(26,86,219,0.05); }
+    .btn-resume { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.4); color: var(--color-accent-light); }
+    .btn-resume:hover { background: rgba(6,182,212,0.22); border-color: var(--color-accent); transform: translateY(-2px); }
+
+    /* ===== Section ===== */
+    .section { padding: 5rem 0; }
+    .section-header { margin-bottom: 3rem; }
+    .section-number { font-size: 0.85rem; font-weight: 600; color: var(--color-primary-light); font-family: var(--font-mono); margin-bottom: 0.5rem; }
+    .section-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.01em; }
+    .section-divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--color-gradient-start), var(--color-gradient-end)); border-radius: 3px; margin-top: 1rem; }
+
+    /* ===== About Section ===== */
+    .about-text { font-size: 1.1rem; line-height: 1.9; color: var(--color-text-secondary); max-width: 760px; }
+    .about-text strong { color: var(--color-text); font-weight: 600; }
+    .scholar-link {
+      display: inline-block; margin-top: 0.8rem;
+      padding: 0.5rem 1.1rem;
+      background: rgba(26,86,219,0.12);
+      border: 1px solid rgba(26,86,219,0.35);
+      border-radius: 100px;
+      color: var(--color-primary-light);
+      font-size: 0.9rem; font-weight: 500;
+      transition: all var(--transition);
+    }
+    .scholar-link:hover { background: rgba(26,86,219,0.22); color: var(--color-accent-light); border-color: var(--color-accent); }
+
+    .about-highlights {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1rem; margin-top: 1.8rem; max-width: 760px;
+    }
+    .highlight-item {
+      padding: 1.1rem 0.8rem;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      text-align: center;
+      transition: all var(--transition);
+    }
+    .highlight-item:hover { border-color: var(--color-primary-light); transform: translateY(-3px); box-shadow: 0 6px 20px rgba(26,86,219,0.15); }
+    .highlight-num {
+      font-size: 1.5rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      line-height: 1.2;
+    }
+    .highlight-label { font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.3rem; }
+
+    /* ===== Education ===== */
+    .edu-grid { display: grid; gap: 1.5rem; }
+    .edu-card {
+      display: flex; align-items: flex-start; gap: 1.5rem;
+      padding: 1.5rem;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      transition: all var(--transition);
+    }
+    .edu-card:hover { border-color: var(--color-primary-light); background: var(--color-bg-card-hover); transform: translateY(-2px); }
+    .edu-icon {
+      flex-shrink: 0; width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(26,86,219,0.15);
+      border-radius: var(--radius-sm);
+      font-size: 1.3rem;
+    }
+    .edu-info h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .edu-info .degree { color: var(--color-accent); font-size: 0.95rem; font-weight: 500; }
+    .edu-info .period { color: var(--color-text-muted); font-size: 0.85rem; margin-top: 0.3rem; }
+
+    /* ===== Work Experience ===== */
+    .work-item { position: relative; padding-left: 2rem; padding-bottom: 2.5rem; }
+    .work-item:last-child { padding-bottom: 0; }
+    .work-item::before { content: ''; position: absolute; left: 0; top: 8px; width: 2px; height: calc(100% - 8px); background: var(--color-border); }
+    .work-item:last-child::before { display: none; }
+    .work-item::after { content: ''; position: absolute; left: -5px; top: 6px; width: 12px; height: 12px; background: var(--color-bg); border: 2px solid var(--color-primary-light); border-radius: 50%; }
+    .work-item.current::after { background: var(--color-primary-light); box-shadow: 0 0 12px rgba(59,130,246,0.5); }
+
+    .work-header { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+    .work-header h3 { font-size: 1.15rem; font-weight: 600; }
+    .work-header .company { color: var(--color-accent); font-weight: 500; }
+    .work-header .period { color: var(--color-text-muted); font-size: 0.9rem; }
+    .work-desc { color: var(--color-text-secondary); font-size: 0.95rem; margin-bottom: 1rem; }
+    .work-desc strong { color: var(--color-text); }
+
+    .thma-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+    .thma-card {
+      padding: 1.2rem;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      transition: all var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .thma-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--color-gradient-start), var(--color-gradient-end)); opacity: 0; transition: opacity var(--transition); }
+    .thma-card:hover { border-color: var(--color-primary-light); transform: translateY(-3px); }
+    .thma-card:hover::before { opacity: 1; }
+    .thma-version { font-size: 1rem; font-weight: 700; color: var(--color-primary-light); font-family: var(--font-mono); margin-bottom: 0.6rem; }
+    .thma-tech { font-size: 0.9rem; color: var(--color-text); font-weight: 500; margin-bottom: 0.4rem; }
+    .thma-scene { font-size: 0.85rem; color: var(--color-text-muted); }
+
+    /* ===== Publications ===== */
+    .pub-stats { display: flex; gap: 2rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .pub-stat { padding: 1rem 1.5rem; background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-sm); text-align: center; }
+    .pub-stat .num {
+      font-size: 1.8rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .pub-stat .desc { font-size: 0.85rem; color: var(--color-text-muted); margin-top: 0.2rem; }
+
+    .pub-list { display: grid; gap: 1rem; }
+    .pub-card {
+      display: grid; grid-template-columns: 1fr auto;
+      align-items: start;
+      padding: 1.2rem 1.5rem;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      transition: all var(--transition);
+      gap: 1.5rem;
+    }
+    .pub-card:hover { border-color: var(--color-primary-light); background: var(--color-bg-card-hover); }
+    .pub-title { font-size: 0.95rem; font-weight: 500; color: var(--color-text); margin-bottom: 0.4rem; line-height: 1.5; }
+    .pub-meta { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; }
+    .pub-venue { padding: 0.2rem 0.6rem; background: rgba(26,86,219,0.15); border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: var(--color-primary-light); }
+    .pub-highlight { padding: 0.2rem 0.6rem; background: rgba(234,179,8,0.15); border-radius: 4px; font-size: 0.8rem; font-weight: 600; color: #eab308; }
+    .pub-citations { font-size: 0.8rem; color: var(--color-text-muted); }
+
+    /* ===== Academic Services ===== */
+    .service-list { display: grid; gap: 1rem; }
+    .service-item {
+      display: flex; align-items: flex-start; gap: 1rem;
+      padding: 1rem 1.5rem;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+    }
+    .service-item:hover { border-color: var(--color-primary-light); }
+    .service-icon {
+      flex-shrink: 0; width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(6,182,212,0.12);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+    }
+    .service-item h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .service-item p { font-size: 0.9rem; color: var(--color-text-secondary); }
+
+    /* ===== Awards ===== */
+    .awards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .award-card {
+      padding: 1.5rem;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      transition: all var(--transition);
+    }
+    .award-card:hover { border-color: var(--color-primary-light); transform: translateY(-2px); }
+    .award-type { font-size: 0.8rem; font-weight: 600; color: var(--color-accent); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .award-card h4 { font-size: 1rem; font-weight: 600; line-height: 1.5; }
+    .award-card .award-items { margin-top: 0.5rem; }
+    .award-card .award-item { font-size: 0.9rem; color: var(--color-text-secondary); padding: 0.3rem 0; display: flex; align-items: center; gap: 0.5rem; }
+    .award-card .award-item::before { content: ''; width: 6px; height: 6px; background: var(--color-accent); border-radius: 50%; flex-shrink: 0; }
+
+    /* ===== Social Position ===== */
+    .social-card {
+      padding: 1.5rem 2rem;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      display: flex; align-items: center; gap: 1rem;
+      transition: all var(--transition);
+    }
+    .social-card:hover { border-color: var(--color-primary-light); }
+    .social-icon {
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--color-gradient-start), var(--color-gradient-end));
+      border-radius: var(--radius-sm);
+      font-size: 1.3rem; flex-shrink: 0;
+    }
+    .social-card h4 { font-size: 1rem; font-weight: 600; }
+    .social-card p { font-size: 0.9rem; color: var(--color-text-secondary); }
+
+    /* ===== Footer ===== */
+    footer { border-top: 1px solid var(--color-border); padding: 2rem; text-align: center; color: var(--color-text-muted); font-size: 0.85rem; }
+
+    /* ===== Scroll Animations ===== */
+    .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      nav .nav-links {
+        display: none; position: absolute; top: 60px; left: 0; right: 0;
+        background: rgba(15,23,42,0.95); backdrop-filter: blur(16px);
+        flex-direction: column; padding: 1rem 2rem; gap: 1rem;
+        border-bottom: 1px solid var(--color-border);
+      }
+      nav .nav-links.open { display: flex; }
+      .mobile-toggle { display: block; }
+      main { padding: 0 1.2rem; }
+      .hero h1 { font-size: 2rem; }
+      .hero-avatar { width: 100px; height: 100px; }
+      .hero-stats { gap: 1.5rem; }
+      .about-highlights { grid-template-columns: repeat(2, 1fr); }
+      .thma-grid { grid-template-columns: 1fr; }
+      .pub-card { grid-template-columns: 1fr; }
+      .awards-grid { grid-template-columns: 1fr; }
+      .hero-contact { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-inner">
+      <div class="logo">Zheng Chao</div>
+      <button class="mobile-toggle" onclick="toggleNav()" aria-label="Toggle menu">&#9776;</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about">About</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#publications">Publications</a></li>
+        <li><a href="#awards">Awards</a></li>
+        <li><a href="#social">Service</a></li>
+        <li><a href="../index.html" class="lang-switch">中文</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="about">
+      <div class="hero-content">
+        <img src="../photo.jpg" alt="Chao Zheng" class="hero-avatar">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          <span>Open to Opportunities</span>
+        </div>
+        <h1>
+          <span class="gradient-text">Chao Zheng</span><br>
+          Ph.D. Tsinghua · Head of Map AGI Algorithms
+        </h1>
+        <p class="subtitle">13 years in autonomous driving and HD mapping. Led the three-generation evolution of the THMA algorithm series, managing an 18-person algorithm team.</p>
+        <div class="tags">
+          <span class="tag">Perception Algorithms</span>
+          <span class="tag">VLM</span>
+          <span class="tag">Map Automation</span>
+          <span class="tag">Transformer</span>
+          <span class="tag">End-to-End</span>
+          <span class="tag">GraphRAG</span>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="number">1870+</div>
+            <div class="label">Citations</div>
+          </div>
+          <div class="hero-stat">
+            <div class="number">13</div>
+            <div class="label">h-index</div>
+          </div>
+          <div class="hero-stat">
+            <div class="number">20</div>
+            <div class="label">i10-index</div>
+          </div>
+          <div class="hero-stat">
+            <div class="number">13</div>
+            <div class="label">Years Experience</div>
+          </div>
+        </div>
+        <div class="hero-contact">
+          <a href="mailto:declanzane@163.com" class="btn-primary">📧 Contact Me</a>
+          <a href="resume.pdf" download="ZhengChao_Resume_EN.pdf" class="btn-resume">📄 Download Resume</a>
+          <a href="#experience" class="btn-outline">View Experience ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section fade-in">
+      <div class="section-header">
+        <div class="section-number">01</div>
+        <h2 class="section-title">About Me</h2>
+        <div class="section-divider"></div>
+      </div>
+      <p class="about-text">
+        Ph.D. in Engineering from Tsinghua University, with 13 years of deep experience in autonomous driving and high-definition mapping. Currently Algorithm Lead and Architect, leading an 18-person team, with deep expertise in perception algorithms, multimodal large models (VLM), and reasoning engines (GraphRAG / CoT). Led the three-generation evolution of the THMA map-perception architecture, driving productivity transformation through technical innovation — achieving <strong>over 90% automation, 6–20× production-line efficiency gains, and cumulative cost savings of hundreds of millions of RMB</strong>. Published 16 papers at top venues including CVPR / ICCV / ECCV / AAAI (including several Oral), with <strong>1,870+</strong> citations and an h-index of <strong>13</strong>. Recipient of the AAAI 2023 Innovative Application Award, and serves as workshop chair and industry mentor at universities.
+        <br><a href="https://scholar.google.com/citations?user=6A1yEFMAAAAJ&hl=en" target="_blank" rel="noopener" class="scholar-link">🎓 Google Scholar →</a>
+      </p>
+
+      <div class="about-highlights">
+        <div class="highlight-item">
+          <div class="highlight-num">90%+</div>
+          <div class="highlight-label">Map Automation</div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-num">6-20×</div>
+          <div class="highlight-label">Efficiency Gain</div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-num">¥100M+</div>
+          <div class="highlight-label">Cost Savings</div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-num">18</div>
+          <div class="highlight-label">Team Members</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section class="section fade-in" id="education">
+      <div class="section-header">
+        <div class="section-number">02</div>
+        <h2 class="section-title">Education</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="edu-grid">
+        <div class="edu-card">
+          <div class="edu-icon">🎓</div>
+          <div class="edu-info">
+            <h3>Tsinghua University</h3>
+            <div class="degree">Ph.D. in Engineering (Direct-Track)</div>
+            <div class="period">2008.9 — 2013.9</div>
+          </div>
+        </div>
+        <div class="edu-card">
+          <div class="edu-icon">🏫</div>
+          <div class="edu-info">
+            <h3>Beijing Institute of Technology</h3>
+            <div class="degree">B.Eng.</div>
+            <div class="period">2004.9 — 2008.7</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Work Experience -->
+    <section class="section fade-in" id="experience">
+      <div class="section-header">
+        <div class="section-number">03</div>
+        <h2 class="section-title">Work Experience</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="work-item current">
+        <div class="work-header">
+          <h3><span class="company">Tencent</span> | Algorithm Lead &amp; Architect</h3>
+          <span class="period">2015.6 — Present</span>
+        </div>
+        <div class="work-desc">
+          <strong>Key Contribution</strong>: Led the three-generation technical evolution of the self-developed THMA series of map-perception algorithm architectures.
+        </div>
+        <div class="thma-grid">
+          <div class="thma-card">
+            <div class="thma-version">THMA 1.0</div>
+            <div class="thma-tech">Self-supervised + Multimodal + DETR + Transformer</div>
+            <div class="thma-scene">→ HD Map Automation</div>
+          </div>
+          <div class="thma-card">
+            <div class="thma-version">THMA 2.0</div>
+            <div class="thma-tech">End-to-End + Multimodal Map LLaVA</div>
+            <div class="thma-scene">→ SD+ / HD Map Automation</div>
+          </div>
+          <div class="thma-card">
+            <div class="thma-version">THMA 3.0</div>
+            <div class="thma-tech">VLM + GraphRAG + CoT</div>
+            <div class="thma-scene">→ SD Intelligent Production</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-item">
+        <div class="work-header">
+          <h3><span class="company">Baidu</span> Autonomous Driving · Algorithm Architect</h3>
+        </div>
+        <div class="work-desc">
+          Worked on end-to-end autonomous vehicle systems, responsible for perception-module algorithm design and optimization.
+        </div>
+      </div>
+
+      <div class="work-item">
+        <div class="work-header">
+          <h3><span class="company">China North Industries Group</span> | Assistant to Thousand-Talents Expert</h3>
+        </div>
+        <div class="work-desc">
+          Focused on high-precision navigation system R&amp;D, supporting high-precision positioning technology for national defense.
+        </div>
+      </div>
+    </section>
+
+    <!-- Publications -->
+    <section class="section fade-in" id="publications">
+      <div class="section-header">
+        <div class="section-number">04</div>
+        <h2 class="section-title">Publications</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="pub-stats">
+        <div class="pub-stat">
+          <div class="num">1870+</div>
+          <div class="desc">Citations</div>
+        </div>
+        <div class="pub-stat">
+          <div class="num">13</div>
+          <div class="desc">h-index</div>
+        </div>
+        <div class="pub-stat">
+          <div class="num">20</div>
+          <div class="desc">i10-index</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:1.2rem;color:var(--color-text-secondary);">Selected Papers</h3>
+
+      <div class="pub-list">
+        <div class="pub-card">
+          <div>
+            <div class="pub-title">A Survey on Multimodal Large Language Models for Autonomous Driving</div>
+            <div class="pub-meta">
+              <span class="pub-venue">WACV 2024</span>
+              <span class="pub-highlight">Survey</span>
+              <span class="pub-citations">Cited 822</span>
+            </div>
+          </div>
+        </div>
+        <div class="pub-card">
+          <div>
+            <div class="pub-title">2DPass: 2D Priors Assisted Semantic Segmentation on LiDAR Point Clouds</div>
+            <div class="pub-meta">
+              <span class="pub-venue">ECCV 2022</span>
+              <span class="pub-highlight">Oral</span>
+              <span class="pub-citations">Cited 489</span>
+            </div>
+          </div>
+        </div>
+        <div class="pub-card">
+          <div>
+            <div class="pub-title">MapLM: A Real-World Large-Scale Vision-Language Benchmark</div>
+            <div class="pub-meta">
+              <span class="pub-venue">CVPR 2024</span>
+              <span class="pub-highlight">Benchmark</span>
+              <span class="pub-citations">Cited 111</span>
+            </div>
+          </div>
+        </div>
+        <div class="pub-card">
+          <div>
+            <div class="pub-title">Latr: 3D Lane Detection from Monocular Images with Transformer</div>
+            <div class="pub-meta">
+              <span class="pub-venue">ICCV 2023</span>
+              <span class="pub-highlight">Oral</span>
+              <span class="pub-citations">Cited 103</span>
+            </div>
+          </div>
+        </div>
+        <div class="pub-card">
+          <div>
+            <div class="pub-title">Topo2Seq: Enhanced Topology Reasoning via Topology Sequence Learning</div>
+            <div class="pub-meta">
+              <span class="pub-venue">AAAI 2025</span>
+              <span class="pub-highlight">Oral</span>
+              <span class="pub-citations">Cited 14</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size:1.1rem;font-weight:600;margin:2.5rem 0 1.2rem;color:var(--color-text-secondary);">Academic Service</h3>
+
+      <div class="service-list">
+        <div class="service-item">
+          <div class="service-icon">🎤</div>
+          <div>
+            <h4>Workshop Chair</h4>
+            <p>Workshop Chair for WACV 2024–2026 International Conferences</p>
+          </div>
+        </div>
+        <div class="service-item">
+          <div class="service-icon">🔍</div>
+          <div>
+            <h4>Reviewer</h4>
+            <p>Long-term reviewer for top conferences including CVPR / ICCV / ECCV</p>
+          </div>
+        </div>
+        <div class="service-item">
+          <div class="service-icon">🏛️</div>
+          <div>
+            <h4>Workshop Organizer</h4>
+            <p>Co-organized "Workshop on Large Language and Vision Models for Autonomous Driving"; Robust and Generalized Lane Topology Understanding and HD Map Generation through CoT Design (TopoCoT)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Awards -->
+    <section class="section fade-in" id="awards">
+      <div class="section-header">
+        <div class="section-number">05</div>
+        <h2 class="section-title">Awards &amp; Honors</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="awards-grid">
+        <div class="award-card">
+          <div class="award-type">🏆 Academic Honor</div>
+          <h4>AAAI 2023 Innovative Application Award</h4>
+          <p style="color:var(--color-text-muted);font-size:0.9rem;margin-top:0.3rem;">Deployed Application Award</p>
+        </div>
+        <div class="award-card">
+          <div class="award-type">🥇 Competition Honor</div>
+          <div class="award-items">
+            <div class="award-item">SemanticKITTI Semantic Segmentation Champion</div>
+            <div class="award-item">TuSimple Lane Detection Champion</div>
+            <div class="award-item">OpenLane Champion</div>
+            <div class="award-item">RoadBEV Champion</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Social Position -->
+    <section class="section fade-in" id="social">
+      <div class="section-header">
+        <div class="section-number">06</div>
+        <h2 class="section-title">Professional Service</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="social-card">
+        <div class="social-icon">🎓</div>
+        <div>
+          <h4>School of Science and Engineering, CUHK-Shenzhen</h4>
+          <p>Industry Mentor, "Career Futures" Program</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Chao Zheng. Built with ❤️</p>
+  </footer>
+
+  <script>
+    function toggleNav() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('navLinks').classList.remove('open');
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const top = section.offsetTop - 100;
+        if (pageYOffset >= top) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) {
+          link.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
