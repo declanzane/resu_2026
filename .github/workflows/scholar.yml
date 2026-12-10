@@ -22,29 +22,57 @@ jobs:
           python3 - <<'EOF'
           import re, json, urllib.request, datetime, sys
 
-          URL = "https://scholar.google.com/citations?user=6A1yEFMAAAAJ&hl=en"
           UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
+          def fetch(url):
+              req = urllib.request.Request(url, headers={"User-Agent": UA})
+              return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+
+          # --- profile-level metrics ---
           nums = None
           for attempt in range(3):
               try:
-                  req = urllib.request.Request(URL, headers={"User-Agent": UA})
-                  html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+                  html = fetch("https://scholar.google.com/citations?user=6A1yEFMAAAAJ&hl=en")
                   nums = re.findall(r'gsc_rsb_std">(\d+)', html)
                   if len(nums) >= 5:
                       break
                   nums = None
               except Exception as e:
-                  print(f"attempt {attempt+1} failed: {e}")
+                  print(f"profile attempt {attempt+1} failed: {e}")
           if not nums or len(nums) < 5:
-              print("FAILED to parse Scholar page; keeping existing scholar.json")
+              print("FAILED profile metrics; keeping existing scholar.json")
               sys.exit(0)
+
+          # --- per-paper citations ---
+          papers = {}
+          try:
+              pub_html = fetch("https://scholar.google.com/citations?user=6A1yEFMAAAAJ&hl=en&cstart=0&pagesize=100")
+              titles = re.findall(r'class="gsc_a_at">([^<]+)', pub_html)
+              cites = re.findall(r'class="gsc_a_ac[^"]*"[^>]*>(\d+)', pub_html)
+              for t, c in zip(titles, cites):
+                  papers[t.strip().lower()] = int(c)
+          except Exception as e:
+              print(f"per-paper fetch failed (non-fatal): {e}")
+
+          def cite(*keywords):
+              kw = [k.lower() for k in keywords]
+              for t, c in papers.items():
+                  if all(k in t for k in kw):
+                      return c
+              return None
 
           data = {
               "citations": int(nums[0]),
               "citations_recent": int(nums[1]),
               "h_index": int(nums[2]),
               "i10_index": int(nums[4]),
+              "papers": {
+                  "survey": cite("survey on multimodal large language models"),
+                  "2dpass": cite("2dpass"),
+                  "maplm": cite("maplm"),
+                  "latr": cite("latr"),
+                  "topo2seq": cite("topo2seq"),
+              },
               "updated": datetime.date.today().isoformat(),
           }
           with open("scholar.json", "w") as f:

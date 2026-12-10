@@ -1156,7 +1156,7 @@
             <div class="pub-meta">
               <span class="pub-venue">WACV 2024</span>
               <span class="pub-highlight">综述</span>
-              <span class="pub-citations">引用 822</span>
+              <span class="pub-citations" data-paper="survey">引用 880</span>
             </div>
           </div>
         </div>
@@ -1166,7 +1166,7 @@
             <div class="pub-meta">
               <span class="pub-venue">ECCV 2022</span>
               <span class="pub-highlight">Oral</span>
-              <span class="pub-citations">引用 489</span>
+              <span class="pub-citations" data-paper="2dpass">引用 510</span>
             </div>
           </div>
         </div>
@@ -1176,7 +1176,7 @@
             <div class="pub-meta">
               <span class="pub-venue">CVPR 2024</span>
               <span class="pub-highlight">Benchmark</span>
-              <span class="pub-citations">引用 111</span>
+              <span class="pub-citations" data-paper="maplm">引用 128</span>
             </div>
           </div>
         </div>
@@ -1186,7 +1186,7 @@
             <div class="pub-meta">
               <span class="pub-venue">ICCV 2023</span>
               <span class="pub-highlight">Oral</span>
-              <span class="pub-citations">引用 103</span>
+              <span class="pub-citations" data-paper="latr">引用 113</span>
             </div>
           </div>
         </div>
@@ -1196,7 +1196,7 @@
             <div class="pub-meta">
               <span class="pub-venue">AAAI 2025</span>
               <span class="pub-highlight">Oral</span>
-              <span class="pub-citations">引用 14</span>
+              <span class="pub-citations" data-paper="topo2seq">引用 14</span>
             </div>
           </div>
         </div>
@@ -1296,6 +1296,12 @@
             const v = d[el.getAttribute('data-scholar')];
             if (v !== undefined) el.textContent = v.toLocaleString('en-US') + (el.getAttribute('data-suffix') || '');
           });
+          if (d.papers) {
+            document.querySelectorAll('[data-paper]').forEach(el => {
+              const v = d.papers[el.getAttribute('data-paper')];
+              if (v !== undefined) el.textContent = '引用 ' + v;
+            });
+          }
           const note = document.getElementById('scholarUpdated');
           if (note && d.updated) note.textContent = '更新于 ' + d.updated + ' · 数据来源 Google Scholar';
         })
