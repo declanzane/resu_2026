@@ -1,0 +1,65 @@
+name: Update Scholar Stats
+
+on:
+  schedule:
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - name: Fetch Scholar citation stats
+        run: |
+          python3 - <<'EOF'
+          import re, json, urllib.request, datetime, sys
+
+          URL = "https://scholar.google.com/citations?user=6A1yEFMAAAAJ&hl=en"
+          UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+
+          nums = None
+          for attempt in range(3):
+              try:
+                  req = urllib.request.Request(URL, headers={"User-Agent": UA})
+                  html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+                  nums = re.findall(r'gsc_rsb_std">(\d+)', html)
+                  if len(nums) >= 5:
+                      break
+                  nums = None
+              except Exception as e:
+                  print(f"attempt {attempt+1} failed: {e}")
+          if not nums or len(nums) < 5:
+              print("FAILED to parse Scholar page; keeping existing scholar.json")
+              sys.exit(0)
+
+          data = {
+              "citations": int(nums[0]),
+              "citations_recent": int(nums[1]),
+              "h_index": int(nums[2]),
+              "i10_index": int(nums[4]),
+              "updated": datetime.date.today().isoformat(),
+          }
+          with open("scholar.json", "w") as f:
+              json.dump(data, f)
+          print("OK:", data)
+          EOF
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scholar.json
+          if git diff --cached --quiet; then
+            echo "No change"
+          else
+            git commit -m "chore: update scholar stats (auto)"
+            git push
+          fi

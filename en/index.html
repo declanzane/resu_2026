@@ -480,15 +480,15 @@
         </div>
         <div class="hero-stats">
           <div class="hero-stat">
-            <div class="number">1870+</div>
+            <div class="number" data-scholar="citations" data-suffix="+">1870+</div>
             <div class="label">Citations</div>
           </div>
           <div class="hero-stat">
-            <div class="number">13</div>
+            <div class="number" data-scholar="h_index">13</div>
             <div class="label">h-index</div>
           </div>
           <div class="hero-stat">
-            <div class="number">20</div>
+            <div class="number" data-scholar="i10_index">20</div>
             <div class="label">i10-index</div>
           </div>
           <div class="hero-stat">
@@ -627,18 +627,19 @@
 
       <div class="pub-stats">
         <div class="pub-stat">
-          <div class="num">1870+</div>
+          <div class="num" data-scholar="citations" data-suffix="+">1870+</div>
           <div class="desc">Citations</div>
         </div>
         <div class="pub-stat">
-          <div class="num">13</div>
+          <div class="num" data-scholar="h_index">13</div>
           <div class="desc">h-index</div>
         </div>
         <div class="pub-stat">
-          <div class="num">20</div>
+          <div class="num" data-scholar="i10_index">20</div>
           <div class="desc">i10-index</div>
         </div>
       </div>
+      <p id="scholarUpdated" style="font-size:0.8rem;color:var(--color-text-muted);margin:-1.2rem 0 2rem;">Source: Google Scholar</p>
 
       <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:1.2rem;color:var(--color-text-secondary);">Selected Papers</h3>
 
@@ -772,6 +773,22 @@
   </footer>
 
   <script>
+    // Live scholar stats
+    (function () {
+      fetch('../scholar.json?t=' + Date.now())
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (!d) return;
+          document.querySelectorAll('[data-scholar]').forEach(el => {
+            const v = d[el.getAttribute('data-scholar')];
+            if (v !== undefined) el.textContent = v.toLocaleString('en-US') + (el.getAttribute('data-suffix') || '');
+          });
+          const note = document.getElementById('scholarUpdated');
+          if (note && d.updated) note.textContent = 'Updated ' + d.updated + ' · Source: Google Scholar';
+        })
+        .catch(() => {});
+    })();
+
     function toggleNav() {
       document.getElementById('navLinks').classList.toggle('open');
     }
